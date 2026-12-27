@@ -289,7 +289,7 @@ npm run start
 **Komal Harbola**
 
 - GitHub: https://github.com/komalharbola
-- LinkedIn: https://linkedin.com/in/komalharbola
+
 
 ---
 

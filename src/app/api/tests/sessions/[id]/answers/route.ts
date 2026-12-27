@@ -105,8 +105,7 @@ export async function PATCH(
       );
     }
 
-    // 7. Update existing answer or add a new answer
-// Initialize answers for older sessions
+// 7. Update existing answer or add a new answer
 const sessionAnswers = session.answers ?? [];
 
 const existingAnswer = sessionAnswers.find(
@@ -125,8 +124,9 @@ if (existingAnswer) {
   });
 }
 
-// Assign updated answers to the session
 session.answers = sessionAnswers;
+
+await session.save();
 
 await session.save();
 

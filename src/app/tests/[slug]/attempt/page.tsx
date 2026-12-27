@@ -60,6 +60,81 @@ const seconds = remainingSeconds % 60;
 const formattedTime = `${String(minutes).padStart(2, "0")}:${String(
   seconds
 ).padStart(2, "0")}`;
+useEffect(() => {
+  async function initializeTest() {
+    try {
+      if (!sessionId) {
+        throw new Error("Test session ID is missing.");
+      }
+
+      // Fetch test details
+      const testResponse = await fetch(`/api/tests/${slug}`, {
+        credentials: "include",
+        cache: "no-store",
+      });
+
+      const testResult = await testResponse.json();
+
+      if (!testResponse.ok) {
+        throw new Error(testResult.message || "Failed to load test.");
+      }
+
+      console.log("Test details:", testResult.data);
+
+      setTest(testResult.data);
+
+      // Fetch session details
+      const sessionResponse = await fetch(
+        `/api/tests/sessions/${sessionId}`,
+        {
+          credentials: "include",
+          cache: "no-store",
+        }
+      );
+
+      const sessionResult = await sessionResponse.json();
+
+      if (!sessionResponse.ok) {
+        throw new Error(
+          sessionResult.message || "Failed to load test session."
+        );
+      }
+
+      if (sessionResult.data.status !== "active") {
+        throw new Error("This test session is no longer active.");
+      }
+
+      setExpiresAt(
+        new Date(sessionResult.data.expiresAt).getTime()
+      );
+
+      const savedAnswers: Record<string, number | null> = {};
+
+      (sessionResult.data.answers ?? []).forEach(
+        (answer: {
+          questionId: string;
+          selectedAnswer: number | null;
+        }) => {
+          savedAnswers[answer.questionId] = answer.selectedAnswer;
+        }
+      );
+
+      setAnswers(savedAnswers);
+    } catch (err) {
+      console.error("Test initialization error:", err);
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong while preparing your test."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  initializeTest();
+}, [slug, sessionId]);
 const handleAnswerSelect = async (optionIndex: number) => {
   if (!currentQuestion || !sessionId) return;
 
